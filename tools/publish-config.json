@@ -1,0 +1,16 @@
+{
+  "vaultRoot": "..",
+  "outputDir": "content",
+  "include": ["**/*.md"],
+  "exclude": [
+    ".obsidian/**",
+    "attachments/**",
+    "person/**",
+    "工作/**",
+    "Excalidraw/**",
+    "blog-quartz/**",
+    "Untitled *.md"
+  ],
+  "assetSearchDirs": ["attachments"],
+  "imageExtensions": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp"]
+}

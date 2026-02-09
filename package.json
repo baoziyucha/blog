@@ -14,6 +14,9 @@
   "scripts": {
     "quartz": "./quartz/bootstrap-cli.mjs",
     "docs": "npx quartz build --serve -d docs",
+    "prepare:obsidian": "node tools/prepare-obsidian-content.mjs",
+    "dev:obsidian": "npm run prepare:obsidian && npx quartz build --serve",
+    "build:obsidian": "npm run prepare:obsidian && npx quartz build",
     "check": "tsc --noEmit && npx prettier . --check",
     "format": "npx prettier . --write",
     "test": "tsx --test",
