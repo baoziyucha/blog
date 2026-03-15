@@ -15,6 +15,10 @@ const config = JSON.parse(rawConfig)
 
 const vaultRoot = path.resolve(quartzRoot, config.vaultRoot ?? "..")
 const outputDir = path.resolve(quartzRoot, config.outputDir ?? "content")
+const homepageTemplatePath = path.resolve(
+  quartzRoot,
+  config.homepageTemplate ?? "tools/homepage-template.md",
+)
 const includePatterns = config.include ?? ["**/*.md"]
 const excludePatterns = config.exclude ?? []
 const assetSearchDirs = (config.assetSearchDirs ?? ["attachments"]).map((dir) =>
@@ -229,7 +233,10 @@ for (const note of markdownFiles) {
 }
 
 const indexPath = path.join(outputDir, "index.md")
-if (!(await fileExists(indexPath))) {
+if (await fileExists(homepageTemplatePath)) {
+  const homepageTemplate = await fs.readFile(homepageTemplatePath, "utf8")
+  await fs.writeFile(indexPath, homepageTemplate, "utf8")
+} else if (!(await fileExists(indexPath))) {
   const generated = buildGeneratedIndex(markdownFiles.map((note) => note.relPath))
   await fs.writeFile(indexPath, generated, "utf8")
 }

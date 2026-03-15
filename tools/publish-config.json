@@ -1,6 +1,7 @@
 {
   "vaultRoot": "..",
   "outputDir": "content",
+  "homepageTemplate": "tools/homepage-template.md",
   "include": ["**/*.md"],
   "exclude": [
     ".obsidian/**",
@@ -9,6 +10,11 @@
     "工作/**",
     "Excalidraw/**",
     "blog-quartz/**",
+    "**/*Codex*.md",
+    "**/*唤醒*.md",
+    "**/*学习计划*.md",
+    "**/resume-template.md",
+    "**/README.md",
     "Untitled *.md"
   ],
   "assetSearchDirs": ["attachments"],

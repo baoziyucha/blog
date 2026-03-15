@@ -1,3 +1,399 @@
 @use "./base.scss";
 
-// put your custom CSS here!
+:root {
+  --pageRadius: 28px;
+  --panelRadius: 22px;
+  --panelBorder: color-mix(in srgb, var(--secondary) 10%, transparent);
+  --panelShadow: 0 18px 48px rgba(37, 29, 17, 0.08);
+  --heroGlow:
+    radial-gradient(circle at top right, rgba(31, 102, 108, 0.18), transparent 30%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25));
+}
+
+body {
+  background:
+    radial-gradient(circle at top, rgba(31, 102, 108, 0.08), transparent 28%),
+    linear-gradient(180deg, #fbf7f0, var(--light));
+}
+
+:root[saved-theme="dark"] body {
+  background:
+    radial-gradient(circle at top, rgba(110, 199, 192, 0.1), transparent 24%),
+    linear-gradient(180deg, #0d1215, var(--light));
+}
+
+.page {
+  & .sidebar {
+    padding-top: 3rem;
+  }
+
+  & .center > article {
+    background: color-mix(in srgb, var(--light) 88%, white);
+    border: 1px solid color-mix(in srgb, var(--secondary) 10%, transparent);
+    border-radius: var(--pageRadius);
+    box-shadow: var(--panelShadow);
+    padding: 2.5rem 2.75rem;
+  }
+
+  & .page-header {
+    margin-top: 3rem;
+  }
+}
+
+:root[saved-theme="dark"] .page .center > article {
+  background: color-mix(in srgb, var(--light) 94%, black);
+}
+
+.page-title {
+  letter-spacing: 0.03em;
+
+  a {
+    color: var(--dark);
+  }
+}
+
+.explorer,
+.backlinks,
+.toc,
+.recent-notes {
+  background: color-mix(in srgb, var(--light) 86%, white);
+  border: 1px solid var(--panelBorder);
+  border-radius: var(--panelRadius);
+  box-shadow: var(--panelShadow);
+  padding: 1.2rem;
+}
+
+:root[saved-theme="dark"] .explorer,
+:root[saved-theme="dark"] .backlinks,
+:root[saved-theme="dark"] .toc,
+:root[saved-theme="dark"] .recent-notes {
+  background: color-mix(in srgb, var(--light) 92%, black);
+}
+
+a.internal {
+  background-color: color-mix(in srgb, var(--secondary) 12%, white);
+  border: 1px solid color-mix(in srgb, var(--secondary) 10%, transparent);
+  padding: 0.12rem 0.35rem;
+  border-radius: 999px;
+}
+
+article {
+  font-size: 1.02rem;
+
+  img {
+    max-width: 100%;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--secondary) 12%, transparent);
+    box-shadow: 0 12px 30px rgba(31, 36, 38, 0.08);
+  }
+
+  blockquote {
+    background: color-mix(in srgb, var(--secondary) 6%, white);
+    border-radius: 0 18px 18px 0;
+    padding: 1rem 1.2rem;
+  }
+}
+
+.recent-notes {
+  margin-top: 2rem;
+
+  > h3 {
+    margin-top: 0;
+    font-size: 1.35rem;
+  }
+
+  .recent-ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+  }
+
+  .recent-li {
+    list-style: none;
+    margin: 0;
+  }
+
+  .section {
+    height: 100%;
+    background: color-mix(in srgb, var(--light) 78%, white);
+    border: 1px solid var(--panelBorder);
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+  }
+
+  .meta {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.custom-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  padding: 1.5rem 0 4rem;
+  opacity: 1;
+
+  .custom-footer__title {
+    margin: 0;
+    color: var(--dark);
+    font-family: var(--titleFont);
+    font-size: 1.15rem;
+  }
+
+  .custom-footer__description {
+    margin: 0.35rem 0 0;
+  }
+
+  .custom-footer__links {
+    margin: 0;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+.landing-shell {
+  display: grid;
+  gap: 3rem;
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.85fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.landing-copy,
+.landing-panel,
+.topic-card,
+.signal-card {
+  border: 1px solid var(--panelBorder);
+  box-shadow: var(--panelShadow);
+}
+
+.landing-copy {
+  background: var(--heroGlow), color-mix(in srgb, var(--light) 82%, white);
+  border-radius: 34px;
+  padding: 3rem;
+}
+
+.landing-copy > h1 {
+  margin-top: 0.6rem;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.landing-kicker {
+  margin: 0;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.landing-lede {
+  max-width: 42rem;
+  font-size: 1.08rem;
+  line-height: 1.85;
+  margin-top: 1.2rem;
+}
+
+.landing-badges,
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.landing-badges {
+  margin-top: 1.6rem;
+}
+
+.landing-badges > span {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--secondary) 10%, white);
+  border: 1px solid var(--panelBorder);
+  color: var(--dark);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.landing-actions {
+  margin-top: 1.8rem;
+}
+
+.landing-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.2rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &.primary {
+    background: var(--secondary);
+    color: #fffaf5;
+    box-shadow: 0 12px 28px rgba(155, 77, 47, 0.2);
+  }
+
+  &.secondary {
+    background: transparent;
+    border-color: var(--panelBorder);
+    color: var(--dark);
+  }
+}
+
+.landing-panel {
+  background: color-mix(in srgb, var(--tertiary) 10%, white);
+  border-radius: 28px;
+  padding: 2rem;
+  align-self: end;
+}
+
+.landing-panel__label {
+  margin: 0;
+  color: var(--tertiary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.landing-panel > h2 {
+  margin-top: 0.85rem;
+}
+
+.landing-steps {
+  margin: 1rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.landing-section {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.section-heading > h2 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.section-heading > p:last-child {
+  max-width: 42rem;
+}
+
+.topic-grid,
+.signal-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.topic-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.signal-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.topic-card,
+.signal-card {
+  display: block;
+  background: color-mix(in srgb, var(--light) 88%, white);
+  border-radius: 24px;
+  padding: 1.35rem;
+}
+
+.topic-card:hover,
+.signal-card:hover {
+  border-color: color-mix(in srgb, var(--secondary) 28%, transparent);
+}
+
+.topic-card h3,
+.signal-card h3 {
+  margin-top: 0.55rem;
+}
+
+.topic-meta {
+  color: var(--secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page:has(article.landing) {
+  .sidebar,
+  .page-header,
+  hr {
+    display: none;
+  }
+
+  .center {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  .center > article {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 2.5rem 0 0;
+  }
+
+  .page-footer {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+}
+
+@media all and (max-width: 1100px) {
+  .landing-hero,
+  .topic-grid,
+  .signal-grid,
+  .recent-notes .recent-ul {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-copy,
+  .landing-panel {
+    padding: 2rem;
+  }
+}
+
+@media all and (max-width: 800px) {
+  .page .center > article {
+    border-radius: 22px;
+    padding: 1.4rem 1.1rem;
+  }
+
+  .landing-copy > h1 {
+    font-size: 2.4rem;
+  }
+
+  .custom-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .page:has(article.landing) .center > article {
+    padding-top: 1rem;
+  }
+}

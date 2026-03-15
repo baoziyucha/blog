@@ -945,7 +945,7 @@ try {
 - ​**​高性能​**​：加锁和解锁操作需低延迟，避免成为系统瓶颈
 
 ### ThreadLocal
-线程安全是由于在于多个线程对共享资源进行访问，ThreadLocal会对这些共享资源进行copy让线程人手一份，空间换时间避免了线程安全的问题
+`ThreadLocal` 的核心不是解决“共享变量加锁”问题，而是把变量变成“线程私有”。每个线程在自己的 `ThreadLocalMap` 中存一份值，避免多个线程竞争同一份状态。
 
 ```java
 ThreadLocal {
@@ -958,12 +958,55 @@ ThreadLocal {
 ThreadLocal<T> formatter = ThreadLocal.withInitial(() -> "")
 ```
 
-- 内存泄漏问题
-\<ThreadLocal, object>中ThreadLocal是弱引用，而object是强引用。两个被清理的生命周期不同，强引用即使内存满了也不会垃圾回收掉，只是抛出OOM异常；而弱引用在垃圾回收时，无论剩余内存空间是否充足，都会被回收掉。
+- 为什么 `ThreadLocal` 的 key 要设计成弱引用
+`ThreadLocalMap` 的 `Entry` 结构近似于 `<ThreadLocal, Object>`，其中：
+1. `key` 是 `ThreadLocal` 的弱引用
+2. `value` 是强引用
+
+这样设计的原因是：
+1. 线程，尤其是线程池里的工作线程，生命周期往往很长
+2. 如果 `key` 也是强引用，那么外部代码即使已经不再持有这个 `ThreadLocal` 对象，线程内部的 `ThreadLocalMap` 仍然会把它强引用住，导致 `ThreadLocal` 本身无法回收
+3. 把 `key` 设计成弱引用后，只要外部没有强引用指向这个 `ThreadLocal`，GC 就可以把 `key` 回收掉，避免 `ThreadLocal` 对象长期残留
+
+- 弱引用为什么不能彻底解决内存泄漏
+弱引用只解决了 `key` 的回收问题，没有直接解决 `value` 的回收问题。
+如果 `key` 被 GC 回收了，但线程还活着，而这个线程之后又没有触发 `get/set/remove` 清理脏槽位，那么 `value` 仍然可能留在 `ThreadLocalMap` 里，这就是常说的 `ThreadLocal` 内存泄漏风险。
+
+结论：
+1. `key` 用弱引用，是为了让 `ThreadLocal` 对象本身更容易被回收
+2. 真正避免泄漏，还是要在业务代码里主动 `remove()`
+
+- 正确使用姿势
+在线程池场景下，`ThreadLocal` 用完一定要清理，最好放在 `finally` 里：
+
+```java
+private static final ThreadLocal<String> TRACE_ID = new ThreadLocal<>();
+
+public void handle() {
+    try {
+        TRACE_ID.set("trace-123");
+        // 业务处理
+    } finally {
+        TRACE_ID.remove();
+    }
+}
+```
 
 - 应用场景
 1. 保存线程上下文信息，如请求ID，用户信息等，可以在需要的地方获取
 2. 线程间数据隔离，如数据库连接、事务管理等
+3. 避免在同步调用链中层层透传公共参数，如 `traceId`、租户ID、用户上下文
+4. 保存线程独享的非线程安全对象，如早期的 `SimpleDateFormat`
+
+- 不适用场景
+1. 线程池中使用后不清理
+2. 异步、并行流、响应式编程中依赖 `ThreadLocal` 传递上下文，因为执行线程可能切换
+3. 跨线程共享数据，`ThreadLocal` 本身就不是为共享设计的
+
+- 面试高频点
+1. `ThreadLocal` 弱引用的是 `key`，不是 `value`
+2. 弱引用不是万能解法，线程池场景仍然要手动 `remove()`
+3. `ThreadLocal` 适合线程上下文，不适合跨线程传值
 ### 抽象队列同步器 AQS
 Abstract Queued Synchronizer 一个抽象类
 用于构建锁和同步器的框架，使用 AQS 能简单且高效地构造出应用广泛的同步器，比如ReentrantLock、ReentrantReadWriteLock、FutureTask
@@ -1062,8 +1105,7 @@ else if 当前线程数 >= 核心线程数
 		创建非核心线程
 		执行任务
 	else if 当前线程数已经达到最大线程数，线程池满了
-		执行拒绝策略
-		
+		执行拒绝策略	
 ```
 
 #### 创建线程池
@@ -1126,7 +1168,6 @@ public class Main {
 5. workQueue：任务队列，是一个阻塞队列，当线程数达到核心线程数后，会将任务存储在阻塞队列中。
 6. threadFactory ：线程池内部创建线程所用的工厂。
 7. handler：拒绝策略；当队列已满并且线程数量达到最大线程数量时，会调用该方法处理任务。
-
 
 | 参数                       | 作用                                                                           |     |
 | ------------------------ | ---------------------------------------------------------------------------- | --- |
