@@ -3,6 +3,9 @@ import * as Component from "./quartz/components"
 import { QuartzComponentProps } from "./quartz/components/types"
 
 const isHomePage = ({ fileData }: QuartzComponentProps) => fileData.slug === "index"
+const isSectionLandingPage = ({ fileData }: QuartzComponentProps) =>
+  fileData.slug === "notes" || fileData.slug === "blog"
+const showSectionChrome = (props: QuartzComponentProps) => !isSectionLandingPage(props)
 const isArticlePage = ({ fileData }: QuartzComponentProps) => fileData.slug !== "index"
 
 // components shared across all pages
@@ -11,21 +14,8 @@ export const sharedPageComponents: SharedLayout = {
   header: [],
   afterBody: [
     Component.ConditionalRender({
-      component: Component.RecentNotes({
-        title: "最近更新",
-        limit: 6,
-        showTags: false,
-        filter: (page) => {
-          const filePath = page.filePath ?? ""
-          return (
-            page.slug !== "index" &&
-            !filePath.endsWith("resume-template.md") &&
-            !filePath.includes("Codex") &&
-            !filePath.includes("唤醒") &&
-            !filePath.includes("学习计划") &&
-            !filePath.endsWith("/README.md")
-          )
-        },
+      component: Component.HomeStreams({
+        limit: 4,
       }),
       condition: isHomePage,
     }),
@@ -37,7 +27,7 @@ export const sharedPageComponents: SharedLayout = {
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
     Component.ConditionalRender({
-      component: Component.Breadcrumbs(),
+      component: Component.Breadcrumbs({ rootName: "首页" }),
       condition: isArticlePage,
     }),
     Component.ConditionalRender({
@@ -97,22 +87,47 @@ export const defaultContentPageLayout: PageLayout = {
 
 // components for pages that display lists of pages  (e.g. tags or folders)
 export const defaultListPageLayout: PageLayout = {
-  beforeBody: [Component.Breadcrumbs(), Component.ArticleTitle(), Component.ContentMeta()],
-  left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      components: [
-        {
-          Component: Component.Search(),
-          grow: true,
-        },
-        { Component: Component.Darkmode() },
-      ],
+  beforeBody: [
+    Component.ConditionalRender({
+      component: Component.Breadcrumbs({ rootName: "首页" }),
+      condition: showSectionChrome,
     }),
-    Component.Explorer({
-      title: "专题导航",
-      folderDefaultState: "open",
+    Component.ConditionalRender({
+      component: Component.ArticleTitle(),
+      condition: showSectionChrome,
+    }),
+    Component.ConditionalRender({
+      component: Component.ContentMeta(),
+      condition: showSectionChrome,
+    }),
+  ],
+  left: [
+    Component.ConditionalRender({
+      component: Component.PageTitle(),
+      condition: showSectionChrome,
+    }),
+    Component.ConditionalRender({
+      component: Component.MobileOnly(Component.Spacer()),
+      condition: showSectionChrome,
+    }),
+    Component.ConditionalRender({
+      component: Component.Flex({
+        components: [
+          {
+            Component: Component.Search(),
+            grow: true,
+          },
+          { Component: Component.Darkmode() },
+        ],
+      }),
+      condition: showSectionChrome,
+    }),
+    Component.ConditionalRender({
+      component: Component.Explorer({
+        title: "专题导航",
+        folderDefaultState: "open",
+      }),
+      condition: showSectionChrome,
     }),
   ],
   right: [],

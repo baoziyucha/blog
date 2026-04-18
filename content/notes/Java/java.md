@@ -945,38 +945,57 @@ try {
 - ​**​高性能​**​：加锁和解锁操作需低延迟，避免成为系统瓶颈
 
 ### ThreadLocal
-`ThreadLocal` 的核心不是解决“共享变量加锁”问题，而是把变量变成“线程私有”。每个线程在自己的 `ThreadLocalMap` 中存一份值，避免多个线程竞争同一份状态。
+`ThreadLocal` 的核心不是解决“共享变量加锁”问题，而是把变量变成“线程私有”。每个线程在自己的 `ThreadLocalMap` 中维护一份副本，避免多个线程竞争同一份状态。
 
 ```java
-ThreadLocal {
-	ThreadLocalMap{ //哈希表 用于保存每个线程中的线程局部变量
-		Entry[] table //<ThreadLocal, Object>
-	}
-}
-
-//声明变量
-ThreadLocal<T> formatter = ThreadLocal.withInitial(() -> "")
+ThreadLocal<String> formatter = ThreadLocal.withInitial(() -> "");
 ```
 
-- 为什么 `ThreadLocal` 的 key 要设计成弱引用
-`ThreadLocalMap` 的 `Entry` 结构近似于 `<ThreadLocal, Object>`，其中：
+#### 基本结构
+`ThreadLocalMap` 可以近似理解成 `<ThreadLocal, Object>` 的哈希表，其中：
 1. `key` 是 `ThreadLocal` 的弱引用
-2. `value` 是强引用
+2. `value` 是线程私有数据的强引用
 
-这样设计的原因是：
-1. 线程，尤其是线程池里的工作线程，生命周期往往很长
-2. 如果 `key` 也是强引用，那么外部代码即使已经不再持有这个 `ThreadLocal` 对象，线程内部的 `ThreadLocalMap` 仍然会把它强引用住，导致 `ThreadLocal` 本身无法回收
-3. 把 `key` 设计成弱引用后，只要外部没有强引用指向这个 `ThreadLocal`，GC 就可以把 `key` 回收掉，避免 `ThreadLocal` 对象长期残留
+```mermaid
+graph LR
+    C[业务代码] --> TL[ThreadLocal 对象]
+    TH[Thread 线程] --> MAP[ThreadLocalMap]
+    MAP --> E["Entry"]
+    E --> K["key -> 弱引用指向 ThreadLocal"]
+    E --> V["value -> 强引用指向业务对象"]
+```
 
-- 弱引用为什么不能彻底解决内存泄漏
+#### 为什么 `key` 设计成弱引用
+核心目标是降低长生命周期线程带来的内存滞留风险，尤其是线程池场景。
+
+如果 `key` 也是强引用，会出现下面的链路：
+`Thread -> ThreadLocalMap -> Entry -> ThreadLocal`
+
+此时即使业务代码已经不再持有这个 `ThreadLocal`，线程内部的 `ThreadLocalMap` 仍然会把它强引用住，导致：
+1. `ThreadLocal` 对象本身无法回收
+2. 关联的 `value` 也会继续存活
+3. 在线程池中，这种残留可能持续很久
+
+把 `key` 设计成弱引用后，只要外部没有强引用再指向这个 `ThreadLocal`，GC 就可以回收它，不会让 `ThreadLocalMap` 永远把这个 `ThreadLocal` 吊住。
+
+#### 为什么弱引用不能彻底解决内存泄漏
 弱引用只解决了 `key` 的回收问题，没有直接解决 `value` 的回收问题。
-如果 `key` 被 GC 回收了，但线程还活着，而这个线程之后又没有触发 `get/set/remove` 清理脏槽位，那么 `value` 仍然可能留在 `ThreadLocalMap` 里，这就是常说的 `ThreadLocal` 内存泄漏风险。
 
-结论：
+当 `ThreadLocal` 被 GC 后，`Entry` 可能会变成 `key == null` 的脏槽位，但只要线程还活着，`value` 仍然可能暂时留在 `ThreadLocalMap` 中，直到后续触发 `get()`、`set()`、`remove()` 等操作时才被顺带清理。
+
+```mermaid
+graph LR
+    TH[线程池中的长生命周期线程] --> MAP[ThreadLocalMap]
+    MAP --> E["Entry"]
+    E --> K["key = null<br/>ThreadLocal 已被 GC 回收"]
+    E --> V["value 仍然被强引用<br/>例如用户上下文 连接 大对象"]
+```
+
+所以结论是：
 1. `key` 用弱引用，是为了让 `ThreadLocal` 对象本身更容易被回收
-2. 真正避免泄漏，还是要在业务代码里主动 `remove()`
+2. 真正避免泄漏，仍然要依赖业务代码主动 `remove()`
 
-- 正确使用姿势
+#### 正确使用姿势
 在线程池场景下，`ThreadLocal` 用完一定要清理，最好放在 `finally` 里：
 
 ```java
@@ -992,18 +1011,18 @@ public void handle() {
 }
 ```
 
-- 应用场景
-1. 保存线程上下文信息，如请求ID，用户信息等，可以在需要的地方获取
-2. 线程间数据隔离，如数据库连接、事务管理等
-3. 避免在同步调用链中层层透传公共参数，如 `traceId`、租户ID、用户上下文
+#### 适用场景
+1. 保存线程上下文信息，如请求 ID、用户信息、租户信息
+2. 在线程内复用资源，如数据库连接、事务上下文
+3. 避免在同步调用链中层层透传公共参数
 4. 保存线程独享的非线程安全对象，如早期的 `SimpleDateFormat`
 
-- 不适用场景
+#### 不适用场景
 1. 线程池中使用后不清理
-2. 异步、并行流、响应式编程中依赖 `ThreadLocal` 传递上下文，因为执行线程可能切换
+2. 在异步、并行流、响应式编程中依赖 `ThreadLocal` 传递上下文，因为执行线程可能切换
 3. 跨线程共享数据，`ThreadLocal` 本身就不是为共享设计的
 
-- 面试高频点
+#### 面试高频点
 1. `ThreadLocal` 弱引用的是 `key`，不是 `value`
 2. 弱引用不是万能解法，线程池场景仍然要手动 `remove()`
 3. `ThreadLocal` 适合线程上下文，不适合跨线程传值

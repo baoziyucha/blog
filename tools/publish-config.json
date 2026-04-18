@@ -6,6 +6,8 @@
   "exclude": [
     ".obsidian/**",
     "attachments/**",
+    "blog/_*.md",
+    "notes/_*.md",
     "person/**",
     "工作/**",
     "Excalidraw/**",

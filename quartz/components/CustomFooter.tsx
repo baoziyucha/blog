@@ -8,7 +8,7 @@ const CustomFooter: QuartzComponent = ({ cfg, fileData, displayClass }: QuartzCo
     <footer class={`${displayClass ?? ""} custom-footer`}>
       <div class="custom-footer__copy">
         <p class="custom-footer__title">{cfg.pageTitle}</p>
-        <p class="custom-footer__description">把工程经验写成长期可复用的技术博客。</p>
+        <p class="custom-footer__description">技术笔记和阶段文章，都放在这里。</p>
       </div>
       <ul class="custom-footer__links">
         <li>
@@ -21,7 +21,7 @@ const CustomFooter: QuartzComponent = ({ cfg, fileData, displayClass }: QuartzCo
           <a href="https://github.com/baoziyucha">GitHub</a>
         </li>
         <li>
-          <a href="https://github.com/baoziyucha/blog">Source</a>
+          <a href="https://github.com/baoziyucha/blog">源码</a>
         </li>
       </ul>
     </footer>

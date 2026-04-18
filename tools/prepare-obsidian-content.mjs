@@ -83,6 +83,20 @@ function encodePathForUrl(relPath) {
     .join("/")
 }
 
+function mapOutputMarkdownPath(relPath) {
+  const normalized = toPosix(relPath)
+
+  if (normalized === "index.md") {
+    return normalized
+  }
+
+  if (normalized.startsWith("blog/") || normalized.startsWith("notes/")) {
+    return normalized
+  }
+
+  return toPosix(path.join("notes", normalized))
+}
+
 function stripWikiMeta(rawTarget) {
   const noAnchor = rawTarget.split("#")[0]
   return noAnchor.trim()
@@ -227,7 +241,8 @@ for (const note of markdownFiles) {
     convertedImageEmbeds += 1
   }
 
-  const outAbsPath = path.join(outputDir, note.relPath)
+  const outputRelPath = mapOutputMarkdownPath(note.relPath)
+  const outAbsPath = path.join(outputDir, outputRelPath)
   await ensureDir(path.dirname(outAbsPath))
   await fs.writeFile(outAbsPath, rewrittenMarkdown, "utf8")
 }
