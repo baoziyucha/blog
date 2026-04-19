@@ -62,13 +62,14 @@ export const defaultContentPageLayout: PageLayout = {
           { Component: Component.Darkmode() },
           { Component: Component.ReaderMode() },
         ],
+        gap: "0.5rem",
       }),
       condition: isArticlePage,
     }),
     Component.ConditionalRender({
       component: Component.Explorer({
-        title: "专题导航",
-        folderDefaultState: "open",
+        title: "导航",
+        folderDefaultState: "collapsed",
       }),
       condition: isArticlePage,
     }),
@@ -119,13 +120,14 @@ export const defaultListPageLayout: PageLayout = {
           },
           { Component: Component.Darkmode() },
         ],
+        gap: "0.5rem",
       }),
       condition: showSectionChrome,
     }),
     Component.ConditionalRender({
       component: Component.Explorer({
-        title: "专题导航",
-        folderDefaultState: "open",
+        title: "导航",
+        folderDefaultState: "collapsed",
       }),
       condition: showSectionChrome,
     }),

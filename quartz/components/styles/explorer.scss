@@ -115,7 +115,7 @@ button.desktop-explorer {
   list-style: none;
   overflow: hidden;
   overflow-y: auto;
-  margin-top: 0.5rem;
+  margin-top: 0.7rem;
 
   & ul {
     list-style: none;
@@ -130,10 +130,26 @@ button.desktop-explorer {
       color: var(--dark);
       opacity: 0.75;
       pointer-events: all;
+      display: block;
+      padding: 0.28rem 0.5rem;
+      border-radius: 6px;
+      line-height: 1.35;
+      overflow: hidden;
+      text-wrap: pretty;
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        opacity 0.2s ease;
 
       &.active {
         opacity: 1;
-        color: var(--tertiary);
+        color: var(--secondary);
+        background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+      }
+
+      &:hover {
+        opacity: 1;
+        background: color-mix(in srgb, var(--secondary) 8%, transparent);
       }
     }
   }
@@ -154,29 +170,42 @@ button.desktop-explorer {
 
   .folder-outer > ul {
     overflow: hidden;
-    margin-left: 6px;
-    padding-left: 0.8rem;
-    border-left: 1px solid var(--lightgray);
+    margin-left: 0.3rem;
+    padding-left: 0.65rem;
+    border-left: 1px solid color-mix(in srgb, var(--secondary) 8%, transparent);
   }
 }
 
 .folder-container {
   flex-direction: row;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  gap: 0.2rem;
   user-select: none;
+
+  & > div {
+    min-width: 0;
+    flex: 1;
+  }
 
   & div > a {
     color: var(--secondary);
     font-family: var(--headerFont);
     font-size: 0.95rem;
     font-weight: $semiBoldWeight;
-    line-height: 1.5rem;
-    display: inline-block;
+    line-height: 1.35rem;
+    display: block;
+    padding: 0.28rem 0.5rem;
+    border-radius: 6px;
+    overflow: hidden;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   & div > a:hover {
     color: var(--tertiary);
+    background: color-mix(in srgb, var(--secondary) 8%, transparent);
   }
 
   & div > button {
@@ -190,6 +219,10 @@ button.desktop-explorer {
     display: flex;
     align-items: center;
     font-family: var(--headerFont);
+    width: 100%;
+    border-radius: 6px;
+    padding: 0.28rem 0.5rem;
+    transition: background-color 0.2s ease;
 
     & span {
       font-size: 0.95rem;
@@ -197,14 +230,26 @@ button.desktop-explorer {
       color: var(--secondary);
       font-weight: $semiBoldWeight;
       margin: 0;
-      line-height: 1.5rem;
+      line-height: 1.35rem;
       pointer-events: none;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--secondary) 8%, transparent);
     }
   }
 }
 
+.folder-container.active {
+  & div > a,
+  & div > button {
+    background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+  }
+}
+
 .folder-icon {
-  margin-right: 5px;
+  margin-right: 2px;
+  margin-top: 0.45rem;
   color: var(--secondary);
   cursor: pointer;
   transition: transform 0.3s ease;
@@ -226,7 +271,7 @@ li:has(> .folder-outer:not(.open)) > .folder-container > svg {
       flex: 0 0 34px;
 
       & > .explorer-content {
-        transform: translateX(-100vw);
+        transform: translateX(calc(-100% - 1rem));
         visibility: hidden;
       }
     }
@@ -244,21 +289,24 @@ li:has(> .folder-outer:not(.open)) > .folder-container > svg {
       box-sizing: border-box;
       z-index: 100;
       position: absolute;
-      top: 0;
-      left: 0;
+      top: 0.75rem;
+      left: 0.75rem;
       margin-top: 0;
       background-color: var(--light);
-      max-width: 100vw;
-      width: 100vw;
-      transform: translateX(-100vw);
+      width: min(20rem, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1.5rem);
+      transform: translateX(calc(-100% - 1rem));
       transition:
         transform 200ms ease,
         visibility 200ms ease;
       overflow: hidden;
-      padding: 4rem 0 2rem 0;
-      height: 100dvh;
-      max-height: 100dvh;
+      padding: 4rem 1rem 1.5rem;
+      height: calc(100dvh - 1.5rem);
+      max-height: calc(100dvh - 1.5rem);
       visibility: hidden;
+      border: 1px solid color-mix(in srgb, var(--secondary) 12%, transparent);
+      border-radius: 14px;
+      box-shadow: 0 20px 48px rgba(18, 26, 24, 0.16);
     }
 
     .mobile-explorer {

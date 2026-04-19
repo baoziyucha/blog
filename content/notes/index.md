@@ -8,22 +8,22 @@ cssclasses:
 <div class="notes-home-shell">
 <section class="notes-home-intro">
 <p class="notes-home-kicker">笔记区</p>
-<h1>按主题收拾好的笔记。</h1>
+<h1>按主题整理的笔记。</h1>
 <p class="notes-home-lede">
-主要是 Java、Spring、数据库、消息队列和工程实践。先从专题入口进，再按页面往下翻。
+主要是 Java、Spring、数据库、消息队列和工程实践。先按专题进入，再去具体页面里查。
 </p>
 </section>
 
 <section class="notes-home-section">
 <div class="notes-home-heading">
 <p class="notes-home-kicker">专题入口</p>
-<h2>常会继续补的几组</h2>
-<p>先找主题，再进具体页面。下面的“全部笔记”只是归档。</p>
+<h2>先从这些主题进去</h2>
+<p>先找方向，再进具体页面。下面的归档区只用来顺着找页面。</p>
 </div>
 <div class="notes-topic-grid">
 <section class="notes-topic-group">
 <h3>语言与基础</h3>
-<p>偏语言机制、基础能力和需要反复回看的内容。</p>
+<p>偏语言机制、基础能力和会反复回看的内容。</p>
 <div class="notes-topic-links">
 <a href="./Java/">Java</a>
 <a href="./algorithm">algorithm</a>
